@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8">
+  <title>WebRPG</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+  <!-- 启动页面 -->
+  <div id="startScreen">
+    <div class="start-container">
+      <h1><i class="fas fa-dragon"></i> WebRPG</h1>
+      <p class="subtitle">基于DeepSeek的沉浸式交互跑团</p>
+      <button onclick="showWorldSelect()" class="btn-start">
+        <i class="fas fa-play"></i> 开始冒险
+      </button>
+      <button onclick="loadGame()" class="btn-secondary" style="margin-top: 15px;">
+        <i class="fas fa-download"></i> 加载存档
+      </button>
+    </div>
+  </div>
+
+  <!-- 世界观选择页面 -->
+  <div id="worldSelect" class="screen" style="display:none;">
+    <div class="screen-container">
+      <h2><i class="fas fa-globe"></i> 选择世界观</h2>
+      <p class="screen-description">选择一个你感兴趣的世界开始冒险</p>
+
+      <div class="world-grid">
+        <div class="world-card" onclick="selectWorld('奇幻中世纪')">
+          <div class="world-icon">
+            <i class="fas fa-castle"></i>
+          </div>
+          <h3>奇幻中世纪</h3>
+          <p>剑与魔法的世界，巨龙、精灵与矮人共存</p>
+          <div class="world-tags">
+            <span>魔法</span>
+            <span>冒险</span>
+            <span>史诗</span>
+          </div>
+        </div>
+
+        <div class="world-card" onclick="selectWorld('赛博朋克')">
+          <div class="world-icon">
+            <i class="fas fa-robot"></i>
+          </div>
+          <h3>赛博朋克</h3>
+          <p>高科技低生活，义体改造与霓虹灯下的阴谋</p>
+          <div class="world-tags">
+            <span>科技</span>
+            <span>反乌托邦</span>
+            <span>黑客</span>
+          </div>
+        </div>
+
+        <div class="world-card" onclick="selectWorld('东方仙侠')">
+          <div class="world-icon">
+            <i class="fas fa-mountain"></i>
+          </div>
+          <h3>东方仙侠</h3>
+          <p>修仙问道，御剑飞行，斩妖除魔求长生</p>
+          <div class="world-tags">
+            <span>修仙</span>
+            <span>江湖</span>
+            <span>传承</span>
+          </div>
+        </div>
+
+        <div class="world-card" onclick="selectWorld('克苏鲁神话')">
+          <div class="world-icon">
+            <i class="fas fa-eye"></i>
+          </div>
+          <h3>克苏鲁神话</h3>
+          <p>不可名状的恐惧，理智与疯狂的交界</p>
+          <div class="world-tags">
+            <span>恐怖</span>
+            <span>调查</span>
+            <span>神秘</span>
+          </div>
+        </div>
+
+        <div class="world-card" onclick="selectWorld('后末日废土')">
+          <div class="world-icon">
+            <i class="fas fa-radiation"></i>
+          </div>
+          <h3>后末日废土</h3>
+          <p>文明毁灭后的世界，生存与重建的挣扎</p>
+          <div class="world-tags">
+            <span>生存</span>
+            <span>探索</span>
+            <span>重建</span>
+          </div>
+        </div>
+
+        <div class="world-card" onclick="selectWorld('蒸汽朋克')">
+          <div class="world-icon">
+            <i class="fas fa-cog"></i>
+          </div>
+          <h3>蒸汽朋克</h3>
+          <p>齿轮与蒸汽机的时代，维多利亚风格与奇幻科技的融合</p>
+          <div class="world-tags">
+            <span>机械</span>
+            <span>发明</span>
+            <span>探险</span>
+          </div>
+        </div>
+      </div>
+
+      <button onclick="showCustomWorld()" class="btn-custom">
+        <i class="fas fa-wand-magic-sparkles"></i> 自定义世界观
+      </button>
+    </div>
+  </div>
+
+  <!-- 自定义世界观 -->
+  <div id="customWorld" class="screen" style="display:none;">
+    <div class="screen-container">
+      <h2><i class="fas fa-pen"></i> 自定义世界观</h2>
+      <div class="form-group">
+        <label for="worldName">世界观名称：</label>
+        <input type="text" id="worldName" placeholder="例如：星际帝国时代">
+      </div>
+      <div class="form-group">
+        <label for="worldDesc">世界观描述：</label>
+        <textarea id="worldDesc" rows="4" placeholder="描述这个世界的基本设定..."></textarea>
+      </div>
+      <div class="form-group">
+        <label for="worldTags">标签（逗号分隔）：</label>
+        <input type="text" id="worldTags" placeholder="例如：太空,战争,政治">
+      </div>
+      <div class="button-group">
+        <button onclick="goBackToWorldSelect()" class="btn-secondary">
+          <i class="fas fa-arrow-left"></i> 返回
+        </button>
+        <button onclick="confirmCustomWorld()" class="btn-primary">
+          <i class="fas fa-check"></i> 确定
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 角色创建页面 -->
+  <div id="characterCreate" class="screen" style="display:none;">
+    <div class="screen-container">
+      <h2><i class="fas fa-user-plus"></i> 创建你的角色</h2>
+
+      <!-- 角色基本信息 -->
+      <div class="creation-section">
+        <h3><i class="fas fa-id-card"></i> 基本信息</h3>
+        <div class="form-group">
+          <label for="charName">角色名：</label>
+          <input type="text" id="charName" placeholder="输入角色名（可不填）">
+        </div>
+
+        <div class="form-group">
+          <label for="charAge">年龄：</label>
+          <input type="number" id="charAge" min="10" max="150" value="25">
+        </div>
+
+        <div class="form-group">
+          <label for="charGender">性别：</label>
+          <select id="charGender">
+            <option value="男性">男性</option>
+            <option value="女性">女性</option>
+            <option value="其他">其他</option>
+            <option value="未指定">未指定</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- 背景选择 -->
+      <div class="creation-section">
+        <h3><i class="fas fa-landmark"></i> 选择背景</h3>
+        <div class="background-grid">
+          <div class="background-card" onclick="selectBackground('平民出身')">
+            <h4>平民出身</h4>
+            <p>普通家庭出身，生活经验丰富</p>
+            <small>天赋点+2</small>
+          </div>
+          <div class="background-card" onclick="selectBackground('贵族后裔')">
+            <h4>贵族后裔</h4>
+            <p>受过良好教育，拥有广泛人脉</p>
+            <small>初始资源更多</small>
+          </div>
+          <div class="background-card" onclick="selectBackground('战场老兵')">
+            <h4>战场老兵</h4>
+            <p>经历过战争洗礼，战斗经验丰富</p>
+            <small>战斗技能+1</small>
+          </div>
+          <div class="background-card" onclick="selectBackground('街头孤儿')">
+            <h4>街头孤儿</h4>
+            <p>在街头长大，生存能力强</p>
+            <small>潜行+1 观察+1</small>
+          </div>
+          <div class="background-card" onclick="selectBackground('学院学者')">
+            <h4>学院学者</h4>
+            <p>知识渊博，擅长分析与研究</p>
+            <small>知识技能+2</small>
+          </div>
+          <div class="background-card" onclick="selectBackground('神秘传承')">
+            <h4>神秘传承</h4>
+            <p>继承古老血脉或神秘力量</p>
+            <small>特殊能力+1</small>
+          </div>
+        </div>
+        <div id="selectedBackground" class="selection-display">未选择</div>
+      </div>
+
+      <!-- 天赋点分配 -->
+      <div class="creation-section">
+        <h3><i class="fas fa-star"></i> 天赋点分配</h3>
+        <p class="info-text">你拥有 <span id="totalPoints">15</span> 点天赋点</p>
+        <p class="info-text" id="remainingPointsText">剩余点数: <span id="remainingPoints">15</span></p>
+
+        <div class="skills-grid">
+          <div class="skill-item">
+            <label>力量</label>
+            <div class="skill-controls">
+              <button onclick="adjustSkill('strength', -1)">-</button>
+              <span id="strengthValue">5</span>
+              <button onclick="adjustSkill('strength', 1)">+</button>
+            </div>
+            <small>影响物理攻击和负重</small>
+          </div>
+
+          <div class="skill-item">
+            <label>敏捷</label>
+            <div class="skill-controls">
+              <button onclick="adjustSkill('dexterity', -1)">-</button>
+              <span id="dexterityValue">5</span>
+              <button onclick="adjustSkill('dexterity', 1)">+</button>
+            </div>
+            <small>影响速度和命中</small>
+          </div>
+
+          <div class="skill-item">
+            <label>智力</label>
+            <div class="skill-controls">
+              <button onclick="adjustSkill('intelligence', -1)">-</button>
+              <span id="intelligenceValue">5</span>
+              <button onclick="adjustSkill('intelligence', 1)">+</button>
+            </div>
+            <small>影响魔法和知识</small>
+          </div>
+
+          <div class="skill-item">
+            <label>魅力</label>
+            <div class="skill-controls">
+              <button onclick="adjustSkill('charisma', -1)">-</button>
+              <span id="charismaValue">5</span>
+              <button onclick="adjustSkill('charisma', 1)">+</button>
+            </div>
+            <small>影响社交和说服</small>
+          </div>
+
+          <div class="skill-item">
+            <label>感知</label>
+            <div class="skill-controls">
+              <button onclick="adjustSkill('perception', -1)">-</button>
+              <span id="perceptionValue">5</span>
+              <button onclick="adjustSkill('perception', 1)">+</button>
+            </div>
+            <small>影响观察和直觉</small>
+          </div>
+
+          <div class="skill-item">
+            <label>体质</label>
+            <div class="skill-controls">
+              <button onclick="adjustSkill('constitution', -1)">-</button>
+              <span id="constitutionValue">5</span>
+              <button onclick="adjustSkill('constitution', 1)">+</button>
+            </div>
+            <small>影响生命和抗性</small>
+          </div>
+        </div>
+      </div>
+
+      <!-- 特长选择 -->
+      <div class="creation-section">
+        <h3><i class="fas fa-award"></i> 选择特长</h3>
+        <p class="info-text">选择2个特长</p>
+        <div class="talents-grid">
+          <label class="talent-item">
+            <input type="checkbox" name="talent" value="剑术精通">
+            <span>剑术精通</span>
+            <small>剑类武器伤害+20%</small>
+          </label>
+          <label class="talent-item">
+            <input type="checkbox" name="talent" value="法术天赋">
+            <span>法术天赋</span>
+            <small>法术消耗降低15%</small>
+          </label>
+          <label class="talent-item">
+            <input type="checkbox" name="talent" value="巧手">
+            <span>巧手</span>
+            <small>开锁和偷窃成功率提高</small>
+          </label>
+          <label class="talent-item">
+            <input type="checkbox" name="talent" value="野兽亲和">
+            <span>野兽亲和</span>
+            <small>更容易驯服动物</small>
+          </label>
+          <label class="talent-item">
+            <input type="checkbox" name="talent" value="草药学">
+            <span>草药学</span>
+            <small>能识别和使用草药</small>
+          </label>
+          <label class="talent-item">
+            <input type="checkbox" name="talent" value="领袖气质">
+            <span>领袖气质</span>
+            <small>团队士气提升</small>
+          </label>
+          <label class="talent-item">
+            <input type="checkbox" name="talent" value="鹰眼">
+            <span>鹰眼</span>
+            <small>视野范围扩大50%</small>
+          </label>
+          <label class="talent-item">
+            <input type="checkbox" name="talent" value="幸运星">
+            <span>幸运星</span>
+            <small>骰子判定时+1优势</small>
+          </label>
+        </div>
+      </div>
+
+      <!-- 确认按钮 -->
+      <div class="button-group">
+        <button onclick="goBackToWorldSelect()" class="btn-secondary">
+          <i class="fas fa-arrow-left"></i> 返回
+        </button>
+        <button onclick="confirmCharacter()" class="btn-primary">
+          <i class="fas fa-play"></i> 开始游戏
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 游戏主界面 -->
+  <div id="game" style="display:none;">
+    <!-- 顶部标题 -->
+    <header id="gameHeader">
+      <div class="header-left">
+        <h1><i class="fas fa-dragon"></i> WebRPG</h1>
+        <span id="worldTitle" class="world-title"></span>
+      </div>
+      <div class="header-right">
+        <button onclick="showCharacterSheet()" class="btn-character">
+          <i class="fas fa-user"></i> 角色卡
+        </button>
+        <button onclick="saveGame()" class="btn-save">
+          <i class="fas fa-save"></i> 保存
+        </button>
+        <button onclick="showSettings()" class="btn-settings">
+          <i class="fas fa-cog"></i> 设置
+        </button>
+      </div>
+    </header>
+
+    <!-- 主区域 -->
+    <div id="main">
+      <!-- 角色面板 -->
+      <aside id="characterPanel">
+        <div class="panel-section">
+          <h2><i class="fas fa-user-circle"></i> 角色信息</h2>
+          <p><strong>名字：</strong><span id="uiName"></span></p>
+          <p><strong>世界：</strong><span id="uiWorld"></span></p>
+          <p><strong>背景：</strong><span id="uiBackground"></span></p>
+          <p><strong>等级：</strong><span id="uiLevel">1</span></p>
+        </div>
+
+        <!-- 属性显示 -->
+        <div class="panel-section">
+          <h3><i class="fas fa-chart-bar"></i> 属性</h3>
+          <div class="stats-grid">
+            <div class="stat-item">
+              <small>力量</small>
+              <div class="stat-value" id="uiStrength"></div>
+            </div>
+            <div class="stat-item">
+              <small>敏捷</small>
+              <div class="stat-value" id="uiDexterity"></div>
+            </div>
+            <div class="stat-item">
+              <small>智力</small>
+              <div class="stat-value" id="uiIntelligence"></div>
+            </div>
+            <div class="stat-item">
+              <small>魅力</small>
+              <div class="stat-value" id="uiCharisma"></div>
+            </div>
+            <div class="stat-item">
+              <small>感知</small>
+              <div class="stat-value" id="uiPerception"></div>
+            </div>
+            <div class="stat-item">
+              <small>体质</small>
+              <div class="stat-value" id="uiConstitution"></div>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- 剧情面板 -->
+      <section id="storyPanel">
+        <div id="story" class="story-content">
+          <!-- 剧情内容将在这里动态生成 -->
+        </div>
+        <div id="storyHistory"></div>
+      </section>
+
+      <!-- 物品栏 -->
+      <aside id="inventoryPanel" class="panel-right">
+        <div class="panel-section">
+          <h2><i class="fas fa-backpack"></i> 物品栏</h2>
+          <div id="inventoryList">
+            <p class="empty-inventory">物品栏为空</p>
+          </div>
+        </div>
+
+        <div class="panel-section">
+          <h3><i class="fas fa-star"></i> 特长</h3>
+          <div id="talentsList"></div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- 选项按钮区 -->
+    <footer id="choices">
+      <!-- 选项按钮将在这里动态生成 -->
+    </footer>
+  </div>
+
+  <!-- 角色卡弹窗 -->
+  <div id="characterSheet" class="modal" style="display:none;">
+    <div class="modal-content">
+      <h2><i class="fas fa-scroll"></i> 角色卡</h2>
+      <div id="characterSheetContent"></div>
+      <button onclick="closeCharacterSheet()" class="btn-close">
+        关闭
+      </button>
+    </div>
+  </div>
+
+  <!-- 设置弹窗 -->
+  <div id="settingsModal" class="modal" style="display:none;">
+    <div class="modal-content">
+      <h2><i class="fas fa-cog"></i> 游戏设置</h2>
+      <div class="form-group">
+        <label>
+          <input type="checkbox" id="enableCustomChoice" checked>
+          启用自定义选项
+        </label>
+      </div>
+      <div class="form-group">
+        <label>
+          <input type="checkbox" id="enableSound">
+          启用音效
+        </label>
+      </div>
+      <div class="form-group">
+        <label>
+          <input type="checkbox" id="enableAnimations" checked>
+          启用动画效果
+        </label>
+      </div>
+      <div class="button-group">
+        <button onclick="closeSettings()" class="btn-secondary">
+          取消
+        </button>
+        <button onclick="applySettings()" class="btn-primary">
+          应用
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="main.js"></script>
+
+  <!-- 补充缺失的JavaScript代码 -->
+  <script>
+    // 补充 gameState 对象
+    let gameState = {
+      dayNight: "白天",
+      weather: "晴朗",
+      location: "起始地点",
+      currentRound: 1,
+      gameEvents: []
+    };
+
+    // 补充缺失的函数
+    function showSettings() {
+      document.getElementById('settingsModal').style.display = 'flex';
+    }
+
+    function closeSettings() {
+      document.getElementById('settingsModal').style.display = 'none';
+    }
+
+    function applySettings() {
+      const enableCustomChoice = document.getElementById('enableCustomChoice').checked;
+      const enableSound = document.getElementById('enableSound').checked;
+      const enableAnimations = document.getElementById('enableAnimations').checked;
+
+      customChoiceEnabled = enableCustomChoice;
+
+      // 保存设置到 localStorage
+      localStorage.setItem('webrpg_settings', JSON.stringify({
+        customChoice: enableCustomChoice,
+        sound: enableSound,
+        animations: enableAnimations
+      }));
+
+      closeSettings();
+      alert('设置已保存！');
+    }
+
+    function checkEvents() {
+      // 随机事件检查逻辑
+      const eventChance = Math.random();
+      if (eventChance < 0.2) { // 20% 几率发生随机事件
+        const events = [
+          "你发现地上有一个闪闪发光的物品",
+          "远处传来奇怪的声音",
+          "天气突然变化",
+          "你感觉有人在暗中观察你",
+          "你发现一条隐藏的小路"
+        ];
+        const randomEvent = events[Math.floor(Math.random() * events.length)];
+
+        // 将事件添加到故事中
+        storyDiv.innerHTML += `\n\n<i class="fas fa-exclamation-triangle"></i> <strong>随机事件:</strong> ${randomEvent}`;
+        storyDiv.scrollTop = storyDiv.scrollHeight;
+
+        // 添加到历史
+        character.history.push(`随机事件: ${randomEvent}`);
+      }
+      return Promise.resolve();
+    }
+
+    function addMovementOptions() {
+      // 添加移动选项（如果有）
+      const movementOptions = [
+        { text: "向北前进", value: "向北前进" },
+        { text: "向南前进", value: "向南前进" },
+        { text: "向东前进", value: "向东前进" },
+        { text: "向西前进", value: "向西前进" }
+      ];
+
+      const movementSection = document.createElement('div');
+      movementSection.className = 'movement-section';
+      movementSection.innerHTML = '<h4><i class="fas fa-directions"></i> 移动</h4>';
+
+      movementOptions.forEach(option => {
+        const btn = document.createElement('button');
+        btn.className = 'choice-btn movement-btn';
+        btn.textContent = option.text;
+        btn.onclick = () => onChoiceSelected(option.value);
+        movementSection.appendChild(btn);
+      });
+
+      choicesDiv.appendChild(movementSection);
+    }
+
+    function updateGameState() {
+      // 更新游戏状态（轮数、时间、天气等）
+      gameState.currentRound++;
+
+      // 每3轮切换时间
+      if (gameState.currentRound % 3 === 0) {
+        gameState.dayNight = gameState.dayNight === "白天" ? "夜晚" : "白天";
+      }
+
+      // 随机天气变化
+      const weathers = ["晴朗", "多云", "小雨", "大雨", "暴风雨", "下雪"];
+      if (Math.random() < 0.1) { // 10% 几率天气变化
+        gameState.weather = weathers[Math.floor(Math.random() * weathers.length)];
+      }
+    }
+
+    function playSound(type) {
+      // 音效播放（需要实现）
+      console.log(`播放音效: ${type}`);
+    }
+
+    // 从 localStorage 加载设置
+    function loadSettings() {
+      const savedSettings = localStorage.getItem('webrpg_settings');
+      if (savedSettings) {
+        const settings = JSON.parse(savedSettings);
+        customChoiceEnabled = settings.customChoice;
+        document.getElementById('enableCustomChoice').checked = settings.customChoice;
+        document.getElementById('enableSound').checked = settings.sound;
+        document.getElementById('enableAnimations').checked = settings.animations;
+      }
+    }
+
+    // 页面加载时加载设置
+    window.addEventListener('load', loadSettings);
+  </script>
+</body>
+
+</html>
